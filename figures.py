@@ -27,7 +27,7 @@ for j,run in enumerate(names):
         ax.set_xlim(.6,8.4)
         if not j:ax.set_ylabel(['Accuracy (%)','Cross-entropy'][i])
 axs[0,0].set_ylim(60,103)
-axs[1,0].set_ylim(-.04,1.4)
+axs[1,0].set_ylim(-.04,1.6)
 fig.tight_layout(rect=[0,.05,1,1],pad=.6)
 fig.text(.5,.015,'Epoch',ha='center')
 fig.savefig(out/'learning.pdf',bbox_inches='tight')
