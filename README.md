@@ -1,31 +1,77 @@
-# Fine-grained pet breed classification
+# Fine-grained pet breed classification with transfer learning
 
-How much does updating the backbone help under a two-epoch budget? This repository compares ResNet-18 and ViT-B/16 on all 37 Oxford-IIIT Pet breeds. A fifth run adds mild color jitter to the ViT fine-tuning recipe. All models start with torchvision ImageNet-1K V1 weights and a new linear classifier.
+How much does updating the backbone help on 37 Oxford-IIIT Pet breeds? This project compares ResNet-18 and ViT-B/16 under head-only training and full fine-tuning. A fifth condition adds mild color jitter to the fine-tuned ViT. All five models use the same image manifest and start from torchvision ImageNet-1K V1 weights.
 
-## Reproduce
+[Open the GPU notebook in Colab](https://colab.research.google.com/github/WendyZhang81/DL4CV-Pet-Breeds/blob/main/Pets_Colab.ipynb) · [Test results](summary.csv) · [Learning rates](lr_comparison.csv) · [Paired changes](effects.csv) · [Breed recall](recall.csv)
 
-Use Python 3.12 and compatible PyTorch and torchvision builds. The reference run used CPU builds of the pinned packages. For CUDA, install the matching PyTorch build for your machine first. Allow several GB for data, checkpoints and temporary optimizer states. Run from this directory.
+## Results
+
+Nine trials ran for 57 epochs in total on a Tesla T4. Each model was selected by validation accuracy before evaluation on the same 3,669 test images.
+
+| Condition | Selected epoch | Validation | Correct | Test | Macro recall | Test loss |
+|---|---:|---:|---:|---:|---:|---:|
+| ResNet-18 head | 8 | 91.85% | 3,274 | 89.23% | 89.09% | 0.3485 |
+| ResNet-18 full | 2 | 91.03% | 3,298 | 89.89% | 89.86% | 0.3757 |
+| ViT-B/16 head | 4 | 95.24% | 3,404 | 92.78% | 92.74% | 0.2323 |
+| ViT-B/16 full | 5 | 95.38% | 3,427 | 93.40% | 93.39% | **0.2151** |
+| ViT-B/16 full with jitter | 7 | 95.65% | 3,432 | **93.54%** | **93.53%** | 0.2280 |
+
+Jitter corrected 41 mistakes and introduced 36. The paired 95% interval for the net change is −0.327 to +0.627 percentage points. The two models both missed 201 images. On those images mean cross-entropy rose from 2.991 to 3.424. This explains why the top-1 leader had higher overall loss. The intervals condition on one training seed. The two-epoch pilot used the same test set.
+
+## Inspect the reported run without a GPU
+
+Start in a fresh clone. The [reference archive](reference_results.zip) contains histories, selected settings, test logits, image names, per-image predictions and count matrices. Extract it in a separate directory from any new training run. It contains no model weights or raw photos.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python train.py --phase train
-python train.py --phase test
-python analyze.py
-python demo.py data/oxford-iiit-pet/images/Abyssinian_201.jpg --run resnet_head
+mkdir -p review/report
+cd review
+python -m zipfile -e ../reference_results.zip .
+python ../report_stats.py
+python ../figures.py
+python ../paired_details.py
+cd ..
 ```
 
-The first training run downloads the [dataset](https://www.robots.ox.ac.uk/~vgg/data/pets/) and model weights. For an offline dataset, place images and annotations under data/oxford-iiit-pet/. Training automatically selects CUDA when available and otherwise runs on CPU. BF16 autocast is used where supported by the reference checks. Small numerical differences across devices and software versions are expected.
+The scripts print confidence counts and loss contributions, then write the learning curves and confusion panels under review/report. Root-level CSV files are snapshots of the reported run. Generated files go under results or report in the working directory.
 
-For one model use `python train.py --runs resnet_head`. The other IDs are resnet_full, vit_head, vit_full and vit_jitter. Analysis needs all five. Repeating the same command resumes from the last complete training epoch or skips completed runs. Keep the same configuration when resuming. For a different epoch budget or new study choose a fresh --out directory and adjust the results path in analyze.py. Keep test evaluation separate until all choices are fixed.
+## Reproduce training
 
-## Protocol and files
+The simplest route is the notebook above. Select a GPU runtime and run all cells. The default mounts Google Drive for resumable checkpoints under MyDrive/DL4CV_GPU_v2/results. Set SAVE_TO_DRIVE to False for temporary storage. Download results and any desired checkpoints before disconnecting. Use a fresh output directory if you already have an earlier run.
 
-* Seed 42, breed-stratified trainval split (2,944 train and 736 validation), 3,669 official test images. The train and val indices refer to trainval.txt. Test indices refer to test.txt. The split manifest also stores the exact filenames and label order.
-* Random resized crop (area 0.7 to 1.0) and horizontal flip in training. Resize shorter side to 256 and take a 224 center crop for evaluation. ImageNet normalization throughout. Jitter strengths are 0.1 for brightness, contrast and saturation, 0.02 for hue.
-* AdamW, batch size 16, decay 0.01, two epochs, no scheduler. ResNet head learning rate 0.003 and backbone 0.0001. ViT head 0.001 and backbone 0.00001. Frozen encoders stay in evaluation mode. The highest validation accuracy wins, with ties going to the earlier checkpoint.
-* Each results subdirectory contains history.json, best.pt, metrics.json and test.pt (logits and labels). The analysis exports summary.csv, effects.csv, recall.csv, pairs.csv, predictions.csv, confusion matrices, curves and example crops. The paired bootstrap resamples test images 10,000 times. Its intervals do not measure training-seed variability.
-* Demo scores are softmax probabilities over the fixed label set. A photo outside the dataset still receives a prediction. Only load trusted checkpoints.
+For a local run, use Python 3.11 or 3.12 and install a matching CUDA-enabled pair of PyTorch and torchvision before the remaining requirements. The recorded Colab environment used torch 2.14.1+cu130 and torchvision 0.29.1+cu130. GPU, precision and package differences may change the numbers. Allow several GB for data and checkpoints. From the project root run
 
-The original data and pretrained weights remain subject to their providers' terms. See Parkhi et al., Cats and Dogs (CVPR 2012), He et al., Deep Residual Learning for Image Recognition (CVPR 2016), and Dosovitskiy et al., An Image Is Worth 16x16 Words (ICLR 2021).
+```bash
+python check.py
+python study.py train
+python study.py test
+python analyze.py
+mkdir -p report
+python paired_details.py
+python report_stats.py
+python figures.py
+```
+
+The first check downloads the [Oxford-IIIT Pet dataset](https://www.robots.ox.ac.uk/~vgg/data/pets/). The training entry point is study.py. The shared model, preprocessing and batch code live in train.py. Repeating the training command resumes the last complete epoch. Keep the configuration and output directory unchanged when resuming. To start over, use a fresh working directory. For an existing dataset, put images and annotations in data/oxford-iiit-pet/.
+
+## Single-image demo
+
+After training, or after restoring a matching results/split.json and results/vit_jitter/best.pt from your own run, execute
+
+```bash
+python demo.py data/oxford-iiit-pet/images/Abyssinian_201.jpg --run vit_jitter
+```
+
+Replace the image path with another photograph to print three predicted breeds and their softmax scores. Run IDs are resnet_head, resnet_full, vit_head, vit_full and vit_jitter. Scores are relative to 37 known classes. The demo always returns a prediction, even for an unfamiliar animal.
+
+## Protocol
+
+* Seed 42. Stratify the official trainval list by breed into 2,944 training and 736 validation images. Preserve the 3,669 official test examples.
+* Train on 224-pixel random resized crops with horizontal flips. Use a deterministic center crop at evaluation and ImageNet normalization throughout. Jitter changes brightness, saturation and contrast by up to 10% and hue by up to 0.02.
+* Compare frozen head rates of 0.001 and 0.003 for ResNet, and 0.0003 and 0.001 for ViT. Fix each winning head rate and compare backbone rates of 0.00003 and 0.0001 for ResNet, and 0.000003 and 0.00001 for ViT. Reuse both selected ViT rates in the jitter trial.
+* AdamW, weight decay 0.01, batch size 16. Train at least five and at most eight epochs with patience two. Select the earliest epoch with maximum validation accuracy. The first trial wins a tied comparison. The five choices are stored in results/selection.json.
+* Analyze paired correctness using 10,000 image bootstrap samples. See results/predictions.csv for the per-image decisions and results/trials for all nine histories.
+
+Dataset and model credits include Parkhi et al., Cats and Dogs (CVPR 2012), He et al., Deep Residual Learning for Image Recognition (CVPR 2016), and Dosovitskiy et al., An Image Is Worth 16x16 Words (ICLR 2021).

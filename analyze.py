@@ -141,7 +141,7 @@ def main():
                     label=n if split == "val" else None,
                 )
         ax.set(
-            xticks=[r["epoch"] for r in h],
+            xticks=range(1, 1 + max(map(len, hist))),
             xlabel="Epoch",
             ylabel="Accuracy" if metric == "acc" else "Cross-entropy",
         )

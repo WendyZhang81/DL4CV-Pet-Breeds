@@ -1,0 +1,6 @@
+from,to,fixed,lost,delta_pp,low,high
+resnet_head,resnet_full,166,142,0.654,-0.3,1.581
+vit_head,vit_full,71,48,0.627,0.055,1.2
+vit_full,vit_jitter,41,36,0.136,-0.327,0.627
+resnet_head,vit_head,241,111,3.543,2.562,4.552
+resnet_full,vit_full,221,92,3.516,2.589,4.443

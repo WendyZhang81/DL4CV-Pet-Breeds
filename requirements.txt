@@ -1,5 +1,6 @@
-torch==2.15.0
-torchvision==0.29.2
+torch>=2.4
+torchvision>=0.19
 numpy>=1.26
 matplotlib>=3.8
 Pillow>=10
+pandas>=2.1
