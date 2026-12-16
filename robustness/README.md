@@ -1,6 +1,6 @@
 # Oxford-IIIT Pet: Robustness and Predictive Calibration
 
-This directory contains the experimental results and visualizations supporting Section 5 of the final report.
+This directory contains the experimental results and visualizations supporting the robustness and predictive calibration study in the final report.
 
 The robustness study investigates how transfer learning strategies, paired supervision, and Jensen–Shannon (JS) consistency regularization affect classification accuracy and predictive calibration under image corruptions.
 
