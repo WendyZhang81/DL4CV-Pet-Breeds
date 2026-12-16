@@ -2,7 +2,7 @@
 
 How much does updating the backbone help on 37 Oxford-IIIT Pet breeds? This project compares ResNet-18 and ViT-B/16 under head-only training and full fine-tuning. A fifth condition adds mild color jitter to the fine-tuned ViT. All five models use the same image manifest and start from torchvision ImageNet-1K V1 weights.
 
-[Open the GPU notebook in Colab](https://colab.research.google.com/github/WendyZhang81/DL4CV-Pet-Breeds/blob/main/Pets_Colab.ipynb) · [Test results](summary.csv) · [Learning rates](lr_comparison.csv) · [Paired changes](effects.csv) · [Breed recall](recall.csv)
+[Run the live demo in Colab](https://colab.research.google.com/github/WendyZhang81/DL4CV-Pet-Breeds/blob/main/DL4CV_Live_Demo.ipynb) · [See example predictions](#single-image-demo) · [Train in Colab](https://colab.research.google.com/github/WendyZhang81/DL4CV-Pet-Breeds/blob/main/Pets_Colab.ipynb) · [Test results](summary.csv) · [Learning rates](lr_comparison.csv) · [Paired changes](effects.csv) · [Breed recall](recall.csv)
 
 ## Robustness and Predictive Calibration
 
@@ -69,7 +69,7 @@ The scripts print confidence counts and loss contributions, then write the learn
 
 ## Reproduce training
 
-The simplest route is the notebook above. Select a GPU runtime and run all cells. The default mounts Google Drive for resumable checkpoints under MyDrive/DL4CV_GPU_v2/results. Set SAVE_TO_DRIVE to False for temporary storage. Download results and any desired checkpoints before disconnecting. Use a fresh output directory if you already have an earlier run.
+For the primary experiments, open [Pets_Colab.ipynb](Pets_Colab.ipynb) in Colab. Select a GPU runtime and run all cells. The default mounts Google Drive for resumable checkpoints under MyDrive/DL4CV_GPU_v2/results. Set SAVE_TO_DRIVE to False for temporary storage. Download results and any desired checkpoints before disconnecting. Use a fresh output directory if you already have an earlier run.
 
 For a local run, use Python 3.11 or 3.12 and install a matching CUDA-enabled pair of PyTorch and torchvision before the remaining requirements. The recorded Colab environment used torch 2.14.1+cu130 and torchvision 0.29.1+cu130. GPU, precision and package differences may change the numbers. Allow several GB for data and checkpoints. From the project root run
 
@@ -88,10 +88,28 @@ The first check downloads the [Oxford-IIIT Pet dataset](https://www.robots.ox.ac
 
 ## Single-image demo
 
+The fine-tuned ViT-B/16 with color jitter was more confident about the dog it misclassified than the cat it identified correctly. These figures come from the recorded Colab demonstration. Each shows the 224 × 224 crop and the top three softmax scores across 37 breeds.
+
+![Abyssinian correctly classified with 85.74% confidence](demo/abyssinian.png)
+
+![Basset Hound misclassified as Beagle with 99.96% confidence](demo/basset_hound.png)
+
+The cat scored 85.74% in this demo and 85.96% in the archived test run. The report uses the archived score. Both runs ranked the same three breeds in the same order.
+
+### Run in Colab
+
+1. Open [DL4CV_Live_Demo.ipynb](https://colab.research.google.com/github/WendyZhang81/DL4CV-Pet-Breeds/blob/main/DL4CV_Live_Demo.ipynb). The two saved outputs are also visible in the [notebook preview](DL4CV_Live_Demo.ipynb) without a GPU or checkpoint.
+2. For live inference, use the **vit_jitter** checkpoint produced by [training](#reproduce-training). The default path is `MyDrive/DL4CV_GPU_v2/results/vit_jitter/best.pt`. If you saved it elsewhere, edit `CHECKPOINT` or enable `MANUAL_UPLOAD` and select that file. Weights are excluded from this repository. The archive's `test.pt` contains saved predictions and cannot load the model.
+3. Run the three setup cells in order. CPU and GPU both work. The notebook reuses local Oxford images when available or downloads the image archive (about 800 MB).
+4. Run **Case 1** and **Case 2** separately. To try your own JPG or PNG, enable `TRY_UPLOAD` in the optional cell. The reference label is only used to check the result after inference.
+
+### Run from the command line
+
 After training, or after restoring a matching results/split.json and results/vit_jitter/best.pt from your own run, execute
 
 ```bash
 python demo.py data/oxford-iiit-pet/images/Abyssinian_201.jpg --run vit_jitter
+python demo.py data/oxford-iiit-pet/images/basset_hound_200.jpg --run vit_jitter
 ```
 
 Replace the image path with another photograph to print three predicted breeds and their softmax scores. Run IDs are resnet_head, resnet_full, vit_head, vit_full and vit_jitter. Scores are relative to 37 known classes. The demo always returns a prediction, even for an unfamiliar animal.
@@ -105,3 +123,9 @@ Replace the image path with another photograph to print three predicted breeds a
 * Analyze paired correctness using 10,000 image bootstrap samples. See results/predictions.csv for the per-image decisions and results/trials for all nine histories.
 
 Dataset and model credits include Parkhi et al., Cats and Dogs (CVPR 2012), He et al., Deep Residual Learning for Image Recognition (CVPR 2016), and Dosovitskiy et al., An Image Is Worth 16x16 Words (ICLR 2021).
+
+## Authors and contributions
+
+**Dingwen Zhang** proposed the research questions, drafted the proposal and designed the primary transfer learning study. She ran the GPU experiments, compared learning rates and fine-tuning strategies, analyzed classification errors and paired uncertainty, prepared the initial report and single-image demo, and maintained the repository.
+
+**Chenyan Zhao** revised the proposal and led the robustness and calibration study. She compared nine configurations under 23 image conditions, conducted multi-seed experiments and paired bootstrap analyses, evaluated calibration, prepared the robustness figures and revised the report.

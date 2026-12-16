@@ -1,6 +1,6 @@
 # Oxford-IIIT Pet: Robustness and Predictive Calibration
 
-This directory contains the experimental results and visualizations supporting Section 8 of the final report.
+This directory contains the experimental results and visualizations supporting Section 5 of the final report.
 
 The robustness study investigates how transfer learning strategies, paired supervision, and Jensen–Shannon (JS) consistency regularization affect classification accuracy and predictive calibration under image corruptions.
 
@@ -53,11 +53,11 @@ The corruption types include brightness reduction, color tint, Gaussian blur, no
 
 | Experiment | Visualization | Results |
 |------------|---------------|---------|
-| Nine-model comparison | [Figure 5](figures/Nine_Model_Comparison.pdf) | [Model comparison](results/All_Models_Comparison.csv) |
-| Training dynamics | [Figure 6](figures/HI_Training_Dynamics.pdf) | [Training summary](results/HI_Training_Summary.csv) |
-| Multi-seed evaluation | [Figure 7](figures/HI_Multiseed_Analysis.pdf) | [Table 6](results/HI_Multiseed_Statistics.csv) |
-| Paired bootstrap analysis | 5,000 resamples | [Table 7](results/HI_paired_bootstrap.csv) |
-| Predictive calibration | [Figure 8](figures/HI_Calibration_Analysis.pdf) | [Table 8](results/HI_ECE_Comparison.csv) |
+| Nine-model comparison | [Figure 3](figures/Nine_Model_Comparison.pdf) | [Model comparison](results/All_Models_Comparison.csv) |
+| Training dynamics | [Figure 4](figures/HI_Training_Dynamics.pdf) | [Training summary](results/HI_Training_Summary.csv) |
+| Multi-seed evaluation | [Figure 5](figures/HI_Multiseed_Analysis.pdf) | [Five-seed statistics](results/HI_Multiseed_Statistics.csv) |
+| Paired bootstrap analysis | 5,000 resamples | [Table 3](results/HI_paired_bootstrap.csv) |
+| Predictive calibration | [Figure 6](figures/HI_Calibration_Analysis.pdf) | [ECE comparison](results/HI_ECE_Comparison.csv) |
 
 ## Key Findings
 
