@@ -4,7 +4,37 @@ How much does updating the backbone help on 37 Oxford-IIIT Pet breeds? This proj
 
 [Open the GPU notebook in Colab](https://colab.research.google.com/github/WendyZhang81/DL4CV-Pet-Breeds/blob/main/Pets_Colab.ipynb) · [Test results](summary.csv) · [Learning rates](lr_comparison.csv) · [Paired changes](effects.csv) · [Breed recall](recall.csv)
 
-## Results
+## Robustness and Predictive Calibration
+
+We extended the transfer learning study to investigate
+classification robustness and predictive calibration
+under image corruptions.
+
+The extended experiments cover:
+
+- Nine model configurations using ResNet-18 and ViT-B/16
+- 23 image conditions across six corruption types
+- Paired supervision and Jensen-Shannon consistency regularization
+- Full fine-tuning and frozen-backbone comparisons
+- Multi-seed evaluation with five random seeds
+- Paired bootstrap analysis with 5,000 repetitions
+- Expected Calibration Error (ECE) with 15 confidence bins
+
+Frozen ViT-B/16 with paired supervision and JS regularization
+achieved the highest mean corruption accuracy (89.90%)
+in the seed-42 comparison. For fully fine-tuned ResNet-18,
+JS regularization reduced mean calibration error under
+corruptions while slightly decreasing classification accuracy.
+
+### Resources
+
+- [Robustness Experiment Notebook](Pets_Robustness.ipynb)
+- [Experiment Documentation](robustness/README.md)
+- [Experimental Results](robustness/results/)
+- [Experimental Figures](robustness/figures/)
+
+
+## Primary Transfer Learning Results
 
 Nine trials ran for 57 epochs in total on a Tesla T4. Each model was selected by validation accuracy before evaluation on the same 3,669 test images.
 
